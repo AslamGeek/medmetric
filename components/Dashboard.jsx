@@ -29,6 +29,7 @@ export default function Dashboard() {
   const [visitsRefresh,setVisitsRefresh]=useState(0),[visitsLoading,setVisitsLoading]=useState(false),[visitSnapshot,setVisitSnapshot]=useState(null),[visitFocus,setVisitFocus]=useState(null);
   const [fieldRefresh,setFieldRefresh]=useState(0),[fieldLoading,setFieldLoading]=useState(false);
   const [fieldSnapshot,setFieldSnapshot]=useState({data:null,loading:false,error:''});
+  const [todayReportCamp,setTodayReportCamp]=useState('Proddatur');
   const [data,setData]=useState(null),[filters,setFilters]=useState({}),[refresh,setRefresh]=useState(0);
   const [loading,setLoading]=useState(true),[error,setError]=useState(''),[snapshot,setSnapshot]=useState(null);
   const [view,setView]=useState('daily'),[filtersOpen,setFiltersOpen]=useState(false);
@@ -86,8 +87,8 @@ export default function Dashboard() {
       {view!=='field'&&view!=='daily'&&view!=='visits'&&<div className="report-title"><div>{focused&&<button type="button" className="text-button report-back" onClick={returnToReport}>← Back to {reports.find(r=>r[0]===origin.current?.view)?.[1]||'products'}</button>}{!focused&&<p className="eyebrow">SALES INTELLIGENCE</p>}<h1>{title}</h1>{!focused&&<p className="subtitle">{view==='overview'?'Your business in one view. Select a report to explore further.':view==='products'?'Find best sellers, prioritise stock and open a product.':'Check coverage and trace the source behind your numbers.'}</p>}</div>{!focused&&<span className="report-live-label">{(view==='field'?fieldLoading:loading)?'Refreshing snapshot…':'Saved snapshot · filters update instantly'}</span>}</div>}
       {error&&view!=='field'&&view!=='daily'&&view!=='visits'&&<div className="message error" role="alert">{data?'Could not refresh. Your saved data is still available. ':''}{error}</div>}
       {!data&&view!=='field'&&view!=='daily'&&view!=='visits'&&<section className="panel"><p role="status">{loading?'Loading saved dashboard data…':'No data loaded yet.'}</p>{!loading&&<button className="button" onClick={()=>setRefresh(v=>v+1)}>Retry</button>}</section>}
-      <FieldWorkspace visible={view==='field'} loadRequested={view==='products'} refreshVersion={fieldRefresh} onLoadingChange={setFieldLoading} onSnapshotChange={setFieldSnapshot} visits={visitSnapshot?.visits||[]} onLogVisit={logVisit}/>
-      <DailyReports visible={view==='daily'}/><Visits visible={view==='visits'} loadRequested={view==='field'} refreshVersion={visitsRefresh} focusDoctor={visitFocus} onLoadingChange={setVisitsLoading} onSnapshotChange={setVisitSnapshot}/>
+      <FieldWorkspace visible={view==='field'} loadRequested={view==='products'} refreshVersion={fieldRefresh} onLoadingChange={setFieldLoading} onSnapshotChange={setFieldSnapshot} visits={visitSnapshot?.visits||[]} onLogVisit={logVisit} reportCamp={todayReportCamp}/>
+      <DailyReports visible={view==='daily'} onTodayCampChange={setTodayReportCamp}/><Visits visible={view==='visits'} loadRequested={view==='field'} refreshVersion={visitsRefresh} focusDoctor={visitFocus} onLoadingChange={setVisitsLoading} onSnapshotChange={setVisitSnapshot}/>
       {data&&<div id="dashboard" aria-busy={loading}>
         {view!=='field'&&view!=='daily'&&view!=='visits'&&!!warnings.length&&<details className="report-warnings"><summary>{warnings.length} data coverage {warnings.length===1?'note':'notes'} · view details</summary>{warnings.map(w=><p key={w}>{w}</p>)}</details>}
         {focused&&<ProductView key={data.productDetail.key} data={data} onSource={openDrill} onAgency={agency=>update({agency})}/>}

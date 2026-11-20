@@ -37,7 +37,7 @@ function Counter({label, value, onChange, disabled, note}) {
   </div><small id={id + '-note'}>{note}</small></div>;
 }
 
-export default function DailyReports({visible}) {
+export default function DailyReports({visible,onTodayCampChange}) {
   const [data, setData] = useState(null), [loadError, setLoadError] = useState(''),[syncStatus,setSyncStatus]=useState('syncing');
   const [dateKey, setDateKey] = useState(''), [today, setToday] = useState(''), [tab, setTab] = useState('morning');
   const [month, setMonth] = useState(''), [error, setError] = useState(''), [notice, setNotice] = useState('');
@@ -101,6 +101,7 @@ export default function DailyReports({visible}) {
     }
   }, [synchronize]);
   useEffect(() => {initialize(); return () => {clearTimeout(timer.current); clearTimeout(noticeTimer.current);};}, [initialize]);
+  useEffect(()=>{if(data)onTodayCampChange?.(data.records[today]?.workPlace||WORK_PLACES[0]);},[data,today,onTodayCampChange]);
   useEffect(() => {
     function rollover() {
       const day = reportToday(), previous = todayRef.current;
