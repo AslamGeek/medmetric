@@ -31,7 +31,7 @@ export default function Dashboard() {
   const [fieldSnapshot,setFieldSnapshot]=useState({data:null,loading:false,error:''});
   const [data,setData]=useState(null),[filters,setFilters]=useState({}),[refresh,setRefresh]=useState(0);
   const [loading,setLoading]=useState(true),[error,setError]=useState(''),[snapshot,setSnapshot]=useState(null);
-  const [view,setView]=useState('overview'),[filtersOpen,setFiltersOpen]=useState(false);
+  const [view,setView]=useState('daily'),[filtersOpen,setFiltersOpen]=useState(false);
   const [explorerRanking,setExplorerRanking]=useState('sales');
   const [openProductsRequest,setOpenProductsRequest]=useState(0);
   const [drill,setDrill]=useState(null),[drillData,setDrillData]=useState(null),[drillError,setDrillError]=useState('');
