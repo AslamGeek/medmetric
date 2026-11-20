@@ -16,7 +16,7 @@ function QuickFilter({label,group,selected,onToggle,onClear,singleSelect=false})
     <div className="directory-quick-menu"><button type="button" className="text-button" onClick={()=>{onClear();closeMenu();}}>{allLabel}</button><div className="directory-options" role={singleSelect?'radiogroup':'group'} aria-label={label}>{group.items.map(item=><label key={item.value}><input type={singleSelect?'radio':'checkbox'} name={singleSelect?'directory-today-camp':undefined} checked={selected.includes(item.value)} onChange={()=>{onToggle(group.field,item.value);closeMenu();}}/><span>{item.label}</span><small>{item.count}</small></label>)}{!group.items.length&&<small>No values recorded.</small>}</div>{group.field==='Camp'&&<p>Choose one camp for today. It stays selected when you reopen the app.</p>}</div>
   </details>;
 }
-export default function DoctorDirectory({data,doctorId,onSelect,onAdd,resetVersion=0,reportCamp='Proddatur'}){
+export default function DoctorDirectory({data,doctorId,onSelect,onAdd,resetVersion=0,reportCamp='Proddatur',onTodayCampSelect}){
   const [search,setSearch]=useState(''),[filters,setFilters]=useState(emptyDoctorFilters),[scheduleFilterTouched,setScheduleFilterTouched]=useState(false),[todayCamp,setTodayCamp]=useState('Proddatur'),[todayCampTouched,setTodayCampTouched]=useState(false),[campDay,setCampDay]=useState(()=>indiaToday()),[sort,setSort]=useState('name'),[presets,setPresets]=useState([]),[presetName,setPresetName]=useState(''),[ready,setReady]=useState(false),[message,setMessage]=useState(''),[panel,setPanel]=useState(null);
   const lastReset=useRef(resetVersion),filterButton=useRef(null),viewButton=useRef(null);
   const everydaySchedule=data.DOCTORS.find(d=>String(d.Call_Schedule||'').trim().toLowerCase()==='everyday')?.Call_Schedule.trim()||'';
@@ -30,7 +30,7 @@ export default function DoctorDirectory({data,doctorId,onSelect,onAdd,resetVersi
   const pharmacyNames=useMemo(()=>new Map(data.PHARMACIES.map(p=>[p.Pharmacy_ID,p.Pharmacy_Name])),[data.PHARMACIES]);
   const count=Object.values(filters).reduce((total,values)=>total+values.length,0)+(todayCamp?1:0),status=filters.Prescriber_Status.length===1?filters.Prescriber_Status[0]:'';
   function toggle(field,value){if(field==='Call_Schedule')setScheduleFilterTouched(true);setFilters(current=>({...current,[field]:current[field].includes(value)?current[field].filter(v=>v!==value):[...current[field],value]}));}
-  function selectTodayCamp(value){setTodayCamp(value);setTodayCampTouched(true);}
+  function selectTodayCamp(value){setTodayCamp(value);setTodayCampTouched(true);if(value)onTodayCampSelect?.(value);}
   function clear(){setSearch('');setFilters(emptyDoctorFilters());setScheduleFilterTouched(true);selectTodayCamp('');}
   function closePanel(){(panel==='filters'?filterButton:viewButton).current?.focus();setPanel(null);}
   return <section className="panel doctor-directory" aria-label="Doctor directory">
