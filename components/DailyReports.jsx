@@ -2,7 +2,7 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {WORK_PLACES, blankDailyRecord, calculateDailyReport, eveningReport, exportReportBackup,
   loadReportData, morningReport, offsetReportDate, offsetReportMonth, reportDateLabel,
-  reportMonthLabel, reportToday, reportingWeek, reportWorkPlaceForCamp, saveReportData, validReportDate} from '../lib/daily-reports.js';
+  reportMonthLabel, reportToday, reportingWeek, saveReportData, validReportDate} from '../lib/daily-reports.js';
 
 const number = value => new Intl.NumberFormat('en-IN').format(value);
 const inputNumber = value => Math.max(0, Math.min(Number.MAX_SAFE_INTEGER, Math.floor(Number(String(value).replaceAll(',', '')) || 0)));
@@ -37,7 +37,7 @@ function Counter({label, value, onChange, disabled, note}) {
   </div><small id={id + '-note'}>{note}</small></div>;
 }
 
-export default function DailyReports({visible,onTodayCampChange,campSelection}) {
+export default function DailyReports({visible,onTodayCampChange}) {
   const [data, setData] = useState(null), [loadError, setLoadError] = useState(''),[syncStatus,setSyncStatus]=useState('syncing');
   const [dateKey, setDateKey] = useState(''), [today, setToday] = useState(''), [tab, setTab] = useState('morning');
   const [month, setMonth] = useState(''), [error, setError] = useState(''), [notice, setNotice] = useState('');
@@ -102,7 +102,6 @@ export default function DailyReports({visible,onTodayCampChange,campSelection}) 
   }, [synchronize]);
   useEffect(() => {initialize(); return () => {clearTimeout(timer.current); clearTimeout(noticeTimer.current);};}, [initialize]);
   useEffect(()=>{if(data)onTodayCampChange?.(data.records[today]?.workPlace||WORK_PLACES[0]);},[data,today,onTodayCampChange]);
-  useEffect(()=>{if(!data||!campSelection)return;const workPlace=reportWorkPlaceForCamp(campSelection.camp),day=reportToday();if(!workPlace||(data.records[day]||blankDailyRecord(day)).workPlace===workPlace)return;const timestamp=new Date().toISOString();change(doc=>{const existing=doc.records[day]||blankDailyRecord(day);return {...doc,records:{...doc.records,[day]:{...existing,workPlace,createdAt:existing.createdAt||timestamp,updatedAt:timestamp}}};});dirtyDate.current=day;},[data,campSelection,change]);
   useEffect(() => {
     function rollover() {
       const day = reportToday(), previous = todayRef.current;
