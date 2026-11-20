@@ -122,9 +122,13 @@ fieldset.filters{margin:0;min-width:0}.account-actions{display:flex;align-items:
 .quick-filter-chevron{position:absolute;right:10px;top:14px;color:#718198;font-size:14px}
 .directory-quick-filter[open] summary{border-color:#a9c3ed;background:#eef4ff}
 .directory-quick-filter summary:focus-visible{outline:2px solid #2866cc;outline-offset:2px}
-.directory-quick-menu{position:absolute;top:calc(100% + 6px);left:0;width:max(100%,220px);max-width:calc(100vw - 55px);z-index:35;border:1px solid #d7e1ee;border-radius:8px;background:#fff;box-shadow:0 8px 24px #20324822;padding:10px}
+.directory-quick-menu{position:absolute;top:calc(100% + 6px);left:0;width:280px;max-width:calc(100vw - 48px);box-sizing:border-box;z-index:35;border:1px solid #d7e1ee;border-radius:8px;background:#fff;box-shadow:0 8px 24px #20324822;padding:10px}
 .directory-quick-menu>.text-button{width:100%;text-align:left;padding:5px 2px;margin-bottom:5px;font-size:11px}
 .directory-quick-menu .directory-options{max-height:220px}
+.directory-quick-menu .directory-options label{min-height:0;padding:4px 2px;gap:8px;white-space:nowrap}
+.directory-quick-menu .directory-options input[type=checkbox],.directory-quick-menu .directory-options input[type=radio]{width:14px;height:14px;flex:0 0 14px;margin:0}
+.directory-quick-menu .directory-options span{flex:1 1 auto;min-width:max-content;overflow-wrap:normal;white-space:nowrap}
+.directory-quick-menu .directory-options small{margin-left:auto}
 .directory-quick-menu p{font-size:10px;color:#718198;margin:9px 0 0}
 .directory-quick-filter:last-child .directory-quick-menu{left:auto;right:0}
 @media(max-width:760px){.directory-quick-controls{flex-basis:100%;max-width:none;order:2}.directory-results-bar>label{order:1}}
