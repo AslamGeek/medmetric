@@ -7,8 +7,8 @@ set "PUBLISH_EXIT=%ERRORLEVEL%"
 echo.
 if not "%PUBLISH_EXIT%"=="0" (
     echo Publishing failed. Details are saved in MedMetric-publish.log.
-    echo Press any key to close this window.
-    pause >nul
+    echo Closing in 3 seconds.
+    timeout /t 3 /nobreak >nul 2>&1
     exit /b %PUBLISH_EXIT%
 )
 echo Closing in 3 seconds. Details are saved in MedMetric-publish.log.
@@ -140,7 +140,7 @@ try {
     $transcriptStarted = $true
     Write-Host 'MedMetric publisher' -ForegroundColor Cyan
     Write-Host ('Repository: ' + $repoUrl)
-    Write-Host 'Uploads only the approved Next.js source files and this launcher.'
+    Write-Host 'Uploads the approved MedMetric web sources and this launcher.'
     Write-Host 'Your Google Sheet data, local snapshots, setup documents and logs are not uploaded.'
     Write-Host ''
     if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
