@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {createVisitSession,createVisitStore} from '../lib/visit-session.js';
-import {visitToday,visitDay,visitAddDays,visitDateLabel,visitUnique,visitPicker,visitLastDates,visitRecency,visitHistory,visitDisplayLine,visitMonthGrid} from '../lib/visits.js';
+import {visitToday,visitDate,visitDay,visitAddDays,visitDateLabel,visitUnique,visitPicker,visitLastDates,visitRecency,visitHistory,visitDisplayLine,visitMonthGrid} from '../lib/visits.js';
 import ClearableSearch from './ClearableSearch.jsx';
 
 const nextBundleDate=(visits,today)=>{
@@ -36,7 +36,7 @@ export default function Visits({visible,loadRequested=false,refreshVersion=0,foc
   const [session]=useState(()=>createVisitSession({store:createVisitStore(typeof indexedDB==='undefined'?null:indexedDB),request,online:()=>typeof navigator==='undefined'||navigator.onLine,lock:work=>typeof navigator!=='undefined'&&navigator.locks?navigator.locks.request('medmetric-visits-sync',work):work()}));
   const [snapshot,setSnapshot]=useState(()=>session.snapshot()),[section,setSection]=useState('log');
   const [today,setToday]=useState(visitToday),[date,setDate]=useState(visitToday),[camp,setCamp]=useState('Proddatur'),[noVisits,setNoVisits]=useState(false),[reason,setReason]=useState('Holiday');
-  const [selected,setSelected]=useState([]),[query,setQuery]=useState(''),[specialty,setSpecialty]=useState(''),[schedule,setSchedule]=useState('Everyday');
+  const [selected,setSelected]=useState([]),[query,setQuery]=useState(''),[specialty,setSpecialty]=useState(''),[schedule,setSchedule]=useState('Everyday'),[draftLoaded,setDraftLoaded]=useState(false);
   const [saving,setSaving]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[undo,setUndo]=useState(null);
   const started=useRef(false),channel=useRef(null),focused=useRef(null),doctorSearch=useRef(null),initialDateSet=useRef(false);
   useEffect(()=>session.subscribe(()=>setSnapshot(session.snapshot())),[session]);
@@ -53,8 +53,22 @@ export default function Visits({visible,loadRequested=false,refreshVersion=0,foc
   useEffect(()=>{if(!undo)return;const timer=setTimeout(()=>setUndo(null),Math.max(0,undo.until-Date.now()));return()=>clearTimeout(timer);},[undo]);
   const doctors=snapshot.master?.doctors||[],camps=snapshot.master?.camps||[];
   useEffect(()=>{if(camps.length&&!camps.includes(camp))setCamp(camps.find(value=>value==='Proddatur')||camps[0]);},[camp,camps]);
-  useEffect(()=>{if(snapshot.master&&!initialDateSet.current){initialDateSet.current=true;setDate(nextBundleDate(snapshot.visits,today));}},[snapshot.master,snapshot.visits,today]);
+  useEffect(()=>{if(snapshot.master&&!initialDateSet.current){
+    initialDateSet.current=true;
+    const draft=snapshot.draft,defaultDate=nextBundleDate(snapshot.visits,today);
+    setDate(draft&&visitDate(draft.date)?draft.date:defaultDate);
+    setCamp(draft&&typeof draft.camp==='string'&&camps.includes(draft.camp)?draft.camp:camps.includes('Proddatur')?'Proddatur':camps[0]||'Proddatur');
+    if(draft&&typeof draft==='object'){
+      setSelected(Array.isArray(draft.selected)?draft.selected.filter(id=>typeof id==='string'):[]);
+      setQuery(typeof draft.query==='string'?draft.query:'');
+      setSpecialty(typeof draft.specialty==='string'?draft.specialty:'');
+      setNoVisits(draft.noVisits===true);
+      setReason(['Holiday','Leave'].includes(draft.reason)?draft.reason:'Holiday');
+    }
+    setDraftLoaded(true);
+  }},[snapshot.master,snapshot.visits,snapshot.draft,today,camps]);
   useEffect(()=>{const day=visitDay(date);setSchedule(day==='Tuesday'||day==='Friday'?'Tue & Fri':camp==='Proddatur'?'Everyday':'');},[date,camp]);
+  useEffect(()=>{if(draftLoaded&&snapshot.master)void session.saveDraft({date,camp,selected,query,specialty,noVisits,reason}).catch(()=>setError('Your in-progress visit could not be cached on this device. Keep this page open until you submit the bundle.'));},[draftLoaded,snapshot.master,session,date,camp,selected,query,specialty,noVisits,reason]);
   useEffect(()=>{
     if(!focusDoctor||!snapshot.master||focused.current===focusDoctor.request)return;
     const doctor=doctors.find(d=>d.id===focusDoctor.id);if(!doctor){setError('This doctor is no longer active. Refresh the doctor list.');return;}
@@ -85,7 +99,7 @@ export default function Visits({visible,loadRequested=false,refreshVersion=0,foc
       <div className="visit-heading"><div><p className="eyebrow">Daily call plan</p><h2>Log visits</h2></div><span>{visitDay(date)} · {visitDateLabel(date)}</span></div>
       <div className="visit-controls"><label>Visit date<input type="date" value={date} onChange={e=>{setDate(e.target.value||today);if(visitDay(e.target.value)==='Sunday')setSelected([]);}}/></label><label>Visit camp<select value={camp} onChange={e=>{setCamp(e.target.value);setSelected([]);setSpecialty('');}}><option value="">Select camp</option>{camps.map(c=><option key={c}>{c}</option>)}</select></label><button className={'button visit-no-visits '+(kind!=='Visit'?'selected':'')} aria-pressed={kind!=='Visit'} disabled={kind==='Sunday'} onClick={()=>{setNoVisits(v=>!v);setSelected([]);setError('');}}>No visits · {kind==='Sunday'?'Sunday':'Holiday or leave'}</button>{noVisits&&kind!=='Sunday'&&<label>No-visits reason<select value={reason} onChange={e=>setReason(e.target.value)}><option>Holiday</option><option>Leave</option></select></label>}</div>
       {kind!=='Visit'?<p className="panel">{kind} entry: doctor selection is disabled and both counts will be zero.</p>:<>
-        <div className="visit-controls visit-filters"><label>Specialty<select value={specialty} onChange={e=>setSpecialty(e.target.value)}><option value="">All specialties</option>{specialties.map(s=><option key={s}>{s}</option>)}</select></label><label>Call schedule<select value={schedule} onChange={e=>setSchedule(e.target.value)}><option value="">Any schedule</option>{schedules.map(s=><option key={s}>{s}</option>)}</select></label><label>Find a doctor<ClearableSearch inputRef={doctorSearch} aria-label="Search doctors for visit" placeholder="Doctor, hospital or pharmacy" value={query} onChange={e=>setQuery(e.target.value)} onClear={()=>setQuery('')}/></label></div>
+        <div className="visit-controls visit-filters"><label>Specialty<select value={specialty} onChange={e=>setSpecialty(e.target.value)}><option value="">All specialties</option>{specialties.map(s=><option key={s}>{s}</option>)}</select></label><label>Call schedule<select value={schedule} onChange={e=>setSchedule(e.target.value)}><option value="">Any schedule</option>{schedules.map(s=><option key={s}>{s}</option>)}</select></label><label>Find a doctor<ClearableSearch inputRef={doctorSearch} aria-label="Search doctors for visit" placeholder="Doctor or pharmacy" value={query} onChange={e=>setQuery(e.target.value)} onClear={()=>setQuery('')}/></label></div>
         <div className="visit-selection"><strong>{selected.length} selected</strong><span>Never visited first, then oldest visit</span><button className="text-button" onClick={()=>setSelected(ids=>[...new Set([...ids,...filtered.map(d=>d.id)])])}>Select visible</button><button className="text-button" onClick={()=>{const visibleIds=new Set(filtered.map(d=>d.id));setSelected(ids=>ids.filter(id=>!visibleIds.has(id)));}}>Clear visible</button><button className="text-button" onClick={()=>setSelected([])}>Clear all</button></div>
         <div className="visit-doctor-picker" role="listbox" aria-label="Doctors in selected camp" aria-multiselectable="true">{filtered.map(d=>{const recency=visitRecency(last.get(d.id),date);return <button key={d.id} role="option" aria-selected={selected.includes(d.id)} className={'visit-picker-doctor '+(selected.includes(d.id)?'selected':'')} onClick={()=>{setSelected(ids=>ids.includes(d.id)?ids.filter(id=>id!==d.id):[...ids,d.id]);setQuery('');requestAnimationFrame(()=>doctorSearch.current?.focus());}}><span className="visit-check" aria-hidden="true">{selected.includes(d.id)?'✓':''}</span><span><strong>{d.name}</strong><small>{[d.specialties.join(', '),d.hospital,d.pharmacy].filter(Boolean).join(' · ')}</small><small className={recency.stale?'stale':''}>{recency.label}</small></span></button>;})}{!filtered.length&&<p className="scope-note">No doctors match this camp and filters. Try Any schedule or another camp.</p>}</div>
         <section className="panel visit-preview" aria-label="Live visit preview"><div className="visit-heading"><h3>{selectedDoctors.length} doctors · {pharmacies.length} pharmacies</h3><span>{camp||'No camp'}</span></div>{selectedDoctors.length?<div className="visit-preview-columns"><div><h4>Doctors</h4><ol>{selectedDoctors.map(d=><li key={d.id}>{d.name}</li>)}</ol></div><div><h4>Pharmacies</h4>{pharmacies.length?<ol>{pharmacies.map(p=><li key={p}>{p}</li>)}</ol>:<p>None linked</p>}</div></div>:<p className="scope-note">Select doctors to build this visit bundle.</p>}</section>
