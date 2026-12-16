@@ -29,7 +29,7 @@ function History({visits,camps}){
 export default function Visits({visible,loadRequested=false,refreshVersion=0,focusDoctor,onLoadingChange,onSnapshotChange}){
   const [session]=useState(()=>createVisitSession({store:createVisitStore(typeof indexedDB==='undefined'?null:indexedDB),request,online:()=>typeof navigator==='undefined'||navigator.onLine,lock:work=>typeof navigator!=='undefined'&&navigator.locks?navigator.locks.request('medmetric-visits-sync',work):work()}));
   const [snapshot,setSnapshot]=useState(()=>session.snapshot()),[section,setSection]=useState('log');
-  const [today,setToday]=useState(visitToday),[date,setDate]=useState(visitToday),[camp,setCamp]=useState(''),[noVisits,setNoVisits]=useState(false),[reason,setReason]=useState('Holiday');
+  const [today,setToday]=useState(visitToday),[date,setDate]=useState(visitToday),[camp,setCamp]=useState('Proddatur'),[noVisits,setNoVisits]=useState(false),[reason,setReason]=useState('Holiday');
   const [selected,setSelected]=useState([]),[query,setQuery]=useState(''),[specialty,setSpecialty]=useState(''),[schedule,setSchedule]=useState('Everyday');
   const [saving,setSaving]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[undo,setUndo]=useState(null);
   const started=useRef(false),channel=useRef(null),focused=useRef(null);
@@ -46,7 +46,7 @@ export default function Visits({visible,loadRequested=false,refreshVersion=0,foc
   useEffect(()=>{onLoadingChange?.(snapshot.loading);onSnapshotChange?.(snapshot);},[snapshot,onLoadingChange,onSnapshotChange]);
   useEffect(()=>{if(!undo)return;const timer=setTimeout(()=>setUndo(null),Math.max(0,undo.until-Date.now()));return()=>clearTimeout(timer);},[undo]);
   const doctors=snapshot.master?.doctors||[],camps=snapshot.master?.camps||[];
-  useEffect(()=>{if(!camp&&camps.length)setCamp(camps[0]);},[camp,camps]);
+  useEffect(()=>{if(camps.length&&!camps.includes(camp))setCamp(camps.find(value=>value==='Proddatur')||camps[0]);},[camp,camps]);
   useEffect(()=>{
     if(!focusDoctor||!snapshot.master||focused.current===focusDoctor.request)return;
     const doctor=doctors.find(d=>d.id===focusDoctor.id);if(!doctor){setError('This doctor is no longer active. Refresh the doctor list.');return;}
