@@ -4,6 +4,11 @@ import {createVisitSession,createVisitStore} from '../lib/visit-session.js';
 import {visitToday,visitDay,visitAddDays,visitDateLabel,visitUnique,visitPicker,visitLastDates,visitRecency,visitHistory,visitDisplayLine,visitMonthGrid} from '../lib/visits.js';
 import ClearableSearch from './ClearableSearch.jsx';
 
+const nextBundleDate=(visits,today)=>{
+  const latest=[...visits].sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))||b.date.localeCompare(a.date))[0];
+  return latest?visitAddDays(latest.date,1):today;
+};
+
 async function request(body){
   const response=await fetch('/api/visits',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(60000)});
   let result;try{result=await response.json();}catch{throw new Error('The visit connection returned an invalid response. Your local bundle is retained.');}
@@ -33,7 +38,7 @@ export default function Visits({visible,loadRequested=false,refreshVersion=0,foc
   const [today,setToday]=useState(visitToday),[date,setDate]=useState(visitToday),[camp,setCamp]=useState('Proddatur'),[noVisits,setNoVisits]=useState(false),[reason,setReason]=useState('Holiday');
   const [selected,setSelected]=useState([]),[query,setQuery]=useState(''),[specialty,setSpecialty]=useState(''),[schedule,setSchedule]=useState('Everyday');
   const [saving,setSaving]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[undo,setUndo]=useState(null);
-  const started=useRef(false),channel=useRef(null),focused=useRef(null),doctorSearch=useRef(null);
+  const started=useRef(false),channel=useRef(null),focused=useRef(null),doctorSearch=useRef(null),initialDateSet=useRef(false);
   useEffect(()=>session.subscribe(()=>setSnapshot(session.snapshot())),[session]);
   useEffect(()=>{if(!visible&&!loadRequested)return;if(!started.current){started.current=true;void session.start();}else{void session.refresh();}},[visible,loadRequested,refreshVersion,session]);
   useEffect(()=>{
@@ -48,11 +53,12 @@ export default function Visits({visible,loadRequested=false,refreshVersion=0,foc
   useEffect(()=>{if(!undo)return;const timer=setTimeout(()=>setUndo(null),Math.max(0,undo.until-Date.now()));return()=>clearTimeout(timer);},[undo]);
   const doctors=snapshot.master?.doctors||[],camps=snapshot.master?.camps||[];
   useEffect(()=>{if(camps.length&&!camps.includes(camp))setCamp(camps.find(value=>value==='Proddatur')||camps[0]);},[camp,camps]);
+  useEffect(()=>{if(snapshot.master&&!initialDateSet.current){initialDateSet.current=true;setDate(nextBundleDate(snapshot.visits,today));}},[snapshot.master,snapshot.visits,today]);
   useEffect(()=>{const day=visitDay(date);setSchedule(day==='Tuesday'||day==='Friday'?'Tue & Fri':camp==='Proddatur'?'Everyday':'');},[date,camp]);
   useEffect(()=>{
     if(!focusDoctor||!snapshot.master||focused.current===focusDoctor.request)return;
     const doctor=doctors.find(d=>d.id===focusDoctor.id);if(!doctor){setError('This doctor is no longer active. Refresh the doctor list.');return;}
-    focused.current=focusDoctor.request;setSection('log');setCamp(doctor.camp);setDate(visitToday());setNoVisits(false);setSelected([doctor.id]);setSchedule(doctor.callSchedule||'');setSpecialty('');setQuery('');setError('');
+    focused.current=focusDoctor.request;setSection('log');setCamp(doctor.camp);setDate(nextBundleDate(snapshot.visits,today));setNoVisits(false);setSelected([doctor.id]);setSchedule(doctor.callSchedule||'');setSpecialty('');setQuery('');setError('');
   },[focusDoctor,doctors,snapshot.master]);
   const kind=visitDay(date)==='Sunday'?'Sunday':noVisits?reason:'Visit';
   const validIds=new Set(doctors.filter(d=>d.camp===camp).map(d=>d.id)),selectedDoctors=selected.map(id=>doctors.find(d=>d.id===id&&d.camp===camp)).filter(Boolean);
