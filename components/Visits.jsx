@@ -47,6 +47,7 @@ export default function Visits({visible,loadRequested=false,refreshVersion=0,foc
   useEffect(()=>{if(!undo)return;const timer=setTimeout(()=>setUndo(null),Math.max(0,undo.until-Date.now()));return()=>clearTimeout(timer);},[undo]);
   const doctors=snapshot.master?.doctors||[],camps=snapshot.master?.camps||[];
   useEffect(()=>{if(camps.length&&!camps.includes(camp))setCamp(camps.find(value=>value==='Proddatur')||camps[0]);},[camp,camps]);
+  useEffect(()=>{const day=visitDay(date);setSchedule(day==='Tuesday'||day==='Friday'?'Tue & Fri':camp==='Proddatur'?'Everyday':'');},[date,camp]);
   useEffect(()=>{
     if(!focusDoctor||!snapshot.master||focused.current===focusDoctor.request)return;
     const doctor=doctors.find(d=>d.id===focusDoctor.id);if(!doctor){setError('This doctor is no longer active. Refresh the doctor list.');return;}
@@ -58,7 +59,7 @@ export default function Visits({visible,loadRequested=false,refreshVersion=0,foc
   const last=useMemo(()=>visitLastDates(snapshot.visits,date),[snapshot.visits,date]);
   const filtered=visitPicker(doctors,snapshot.visits,{camp,date,query,specialty,callSchedule:schedule});
   const specialties=visitUnique(doctors.filter(d=>d.camp===camp).flatMap(d=>d.specialties)).sort();
-  const schedules=visitUnique(['Everyday',...(snapshot.master?.callSchedules||[]),...doctors.filter(d=>d.camp===camp).map(d=>d.callSchedule)]);
+  const schedules=visitUnique(['Everyday','Tue & Fri',...(snapshot.master?.callSchedules||[]),...doctors.filter(d=>d.camp===camp).map(d=>d.callSchedule)]);
   async function save(){
     setError('');setSaving(true);
     try{
