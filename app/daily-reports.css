@@ -38,7 +38,6 @@
 .daily-counter-control input::-webkit-inner-spin-button,.daily-counter-control input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .daily-reports label small{display:block;color:var(--daily-muted);font-size:10px;font-weight:400;line-height:1.6;margin-top:8px}
 .daily-counter>small{display:block;color:var(--daily-muted);font-size:10px;line-height:1.6;margin-top:8px}
-.daily-pob input{font-variant-numeric:tabular-nums;font-size:18px!important;font-weight:650}
 .daily-reports .daily-entry-help{font-size:11px;background:var(--daily-bg);border:1px solid var(--daily-border);border-radius:8px;padding:12px;margin:23px 0 0}
 .daily-preview{position:sticky;top:86px}
 .daily-preview pre{margin:0;padding:22px;background:var(--daily-bg);border:1px solid var(--daily-border);border-radius:10px;color:var(--daily-ink);font:12px/1.9 "Consolas","Courier New",monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
