@@ -5,6 +5,7 @@ import {FIELD_SPEC,QUANTITY_UNITS,indiaToday,DOCTOR_OPTION_COLUMNS,splitSpecialt
 import DoctorDirectory from './DoctorDirectory.jsx';
 import DoctorProfile from './DoctorProfile.jsx';
 import {createFieldSession} from '../lib/field-session.js';
+import ClearableSearch from './ClearableSearch.jsx';
 const names={DOCTORS:'Doctor',DOCTOR_PRODUCTS:'Product link',POB_ACTIVITY:'POB'};
 const titles={Doctor_ID:'Doctor',Pharmacy_ID:'Pharmacy',Product_SKU:'Product',Quantity_Unit:'Quantity unit',Active:'Active'};
 const label=h=>titles[h]||h.replaceAll('_',' ');
@@ -65,7 +66,7 @@ export default function FieldWorkspace({visible,loadRequested=false,refreshVersi
     const products=data.products.filter(p=>p.Active&&(!prescribed||!alreadyPrescribed.some(l=>l.Product_SKU===p.Product_SKU))&&(p.Product_Name+' '+p.Product_SKU).toLowerCase().includes(productSearch.trim().toLowerCase()));
     return <fieldset className="field-wide product-picker"><legend>{prescribed?(alreadyPrescribed.length?'Additional prescribed products':'Prescribed products'):'Products'}{prescribed&&alreadyPrescribed.length?'':' *'} · {links.length} selected</legend>
       {prescribed&&alreadyPrescribed.length>0&&<p className="scope-note">Already prescribed: {alreadyPrescribed.map(l=>productName(l.Product_SKU)).join(', ')}. Manage existing links from the doctor’s profile.</p>}
-      <input type="search" aria-label={prescribed?'Find prescribed products':'Find products to link'} placeholder="Find an active product" value={productSearch} onChange={e=>setProductSearch(e.target.value)}/>
+      <ClearableSearch aria-label={prescribed?'Find prescribed products':'Find products to link'} placeholder="Find an active product" value={productSearch} onChange={e=>setProductSearch(e.target.value)} onClear={()=>setProductSearch('')}/>
       <div className="product-picker-list">{products.map(p=><label key={p.Product_SKU}><input type="checkbox" checked={links.some(l=>l.Product_SKU===p.Product_SKU)} onChange={e=>setLinks(current=>e.target.checked?[...current,{Link_ID:crypto.randomUUID(),Product_SKU:p.Product_SKU}]:current.filter(l=>l.Product_SKU!==p.Product_SKU))}/><span>{p.Product_Name}<small>{p.Product_SKU}</small></span></label>)}</div>
       {!products.length&&<p className="scope-note">{productSearch.trim()?'No active products match this search.':'No additional active products are available.'}</p>}
       <small>{prescribed?'Select the products this doctor prescribes. They save with the doctor and pharmacy; prescription dates and quantities remain unspecified.':'The relationship, pharmacy, dates and notes apply to each selected product.'}</small>

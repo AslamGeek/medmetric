@@ -85,7 +85,16 @@ fieldset.filters{margin:0;min-width:0}.account-actions{display:flex;align-items:
 .directory-search-row{display:flex;align-items:center;gap:10px}
 .directory-search{display:flex;align-items:center;gap:11px;border:1px solid #d6e1ee;background:#f8fafd;border-radius:9px;padding:0 13px;min-width:120px;flex:1;color:#6b85a7}
 .directory-search:focus-within{border-color:#6c98df;box-shadow:0 0 0 3px #e7f0ff}
-.field-workspace .directory-search input{margin:0;border:0;outline:0;background:transparent;box-shadow:none;padding:12px 0;min-height:45px;font-size:13px;width:100%;min-width:0}
+.clearable-search-wrap{position:relative;display:flex;align-items:center;width:100%;min-width:0;margin-top:5px}
+.clearable-search-wrap>input{width:100%;min-width:0;margin-top:0;padding-right:38px!important}
+.clearable-search-wrap>input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.clearable-search-button{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent;color:#70819a;font-size:21px;line-height:1}
+.clearable-search-button:hover{background:#e8eef6!important;color:#294463}
+.directory-search .clearable-search-wrap{flex:1;margin-top:0}
+.field-workspace .directory-search .clearable-search-wrap>input{margin:0;border:0;outline:0;background:transparent;box-shadow:none;padding:12px 34px 12px 0!important;min-height:45px;font-size:13px;width:100%;min-width:0}
+.visit-controls .clearable-search-wrap{margin-top:7px}
+.field-workspace .product-picker .clearable-search-wrap{margin:0}
+.field-workspace .product-picker .clearable-search-wrap>input{margin:0;font-size:12px;background:#fff;border-color:#dbe5f3}
 .directory-chips{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 0}
 .directory-chips button{display:flex;align-items:center;gap:8px;background:#edf4ff;border:1px solid #d6e5fc;color:#4169a1;padding:5px 9px;min-height:33px;border-radius:6px;font-size:11px;text-align:left}
 .directory-chips button span{font-size:15px;color:#718bab}

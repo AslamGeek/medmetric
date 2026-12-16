@@ -41,6 +41,7 @@ $appFiles = @(
     'app/api/daily-reports/route.js',
     'app/api/fields/route.js',
     'components/Dashboard.jsx',
+    'components/ClearableSearch.jsx',
     'components/DailyReports.jsx',
     'components/FieldWorkspace.jsx',
     'components/DoctorDirectory.jsx',

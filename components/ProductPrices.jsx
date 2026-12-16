@@ -2,6 +2,7 @@
 import {useState} from 'react';
 import {DataTable} from './ChartPanel.jsx';
 import {currentPrices,schemeNetPrice} from '../lib/product-prices.js';
+import ClearableSearch from './ClearableSearch.jsx';
 const amount=value=>value==null?'—':'₹'+Number(value).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const tax=value=>value==null?'—':(value*100).toLocaleString('en-IN',{maximumFractionDigits:2})+'%';
 const percent=value=>value==null?'—':(value*100).toLocaleString('en-IN',{maximumFractionDigits:2})+'%';
@@ -59,7 +60,7 @@ export function ProductPriceList({data,onSelect}){
   const prices=currentPrices(data.prices),query=search.trim().toLowerCase(),rows=prices.filter(p=>[p.name,p.sku,p.pack].some(v=>v.toLowerCase().includes(query)));
   const updateDates=[...new Set(prices.map(p=>p.lastUpdated))].sort();
   return <section className="panel product-price-list" aria-label="Manufacturer price list">
-    <header className="price-list-heading"><div><h2>Manufacturer price list</h2><p>{prices.length} listed products / packs · updated {updateDates.map(dateLabel).join(', ')||'date unavailable'} · current list prices across the catalogue</p></div><label>Find a listed product<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search product, SKU or pack"/></label></header>
+    <header className="price-list-heading"><div><h2>Manufacturer price list</h2><p>{prices.length} listed products / packs · updated {updateDates.map(dateLabel).join(', ')||'date unavailable'} · current list prices across the catalogue</p></div><label>Find a listed product<ClearableSearch value={search} onChange={e=>setSearch(e.target.value)} onClear={()=>setSearch('')} placeholder="Search product, SKU or pack"/></label></header>
     <p className="scope-note">Net price applies the paid/free scheme to PTR. Effective cost and lot estimates exclude GST. The full price list includes products with no linked sales history; sales filters do not change these prices.</p>
     {data.priceWarnings?.length>0&&<p className="message error" role="status">{data.priceWarnings.join(' ')}</p>}
     <DataTable rows={rows} empty={data.priceStatus==='loaded'?'No prices match this search.':'The price list has not loaded. Refresh data to try again.'} columns={[
