@@ -11,7 +11,7 @@ import FieldWorkspace from './FieldWorkspace.jsx';
 import DailyReports from './DailyReports.jsx';
 import Visits from './Visits.jsx';
 
-const reports=[['daily','Daily reports','check'],['visits','Visits','check'],['field','Doctors','check'],['products','Product explorer','search'],['overview','Overview','dashboard']];
+const reports=[['field','Doctors','check'],['visits','Visits','check'],['daily','Daily reports','check'],['products','Product explorer','search'],['overview','Overview','dashboard']];
 const numeric=(label,key,currency=false)=>({label,numeric:true,render:r=>exact(r[key],currency)});
 const productLink=(label,action)=><button type="button" onClick={action}>{label}</button>;
 function Icon({kind}) {
@@ -32,7 +32,7 @@ export default function Dashboard() {
   const [todayReportCamp,setTodayReportCamp]=useState('Proddatur');
   const [data,setData]=useState(null),[filters,setFilters]=useState({}),[refresh,setRefresh]=useState(0);
   const [loading,setLoading]=useState(true),[error,setError]=useState(''),[snapshot,setSnapshot]=useState(null);
-  const [view,setView]=useState('daily'),[filtersOpen,setFiltersOpen]=useState(false);
+  const [view,setView]=useState('field'),[filtersOpen,setFiltersOpen]=useState(false);
   const [explorerRanking,setExplorerRanking]=useState('sales');
   const [openProductsRequest,setOpenProductsRequest]=useState(0);
   const [drill,setDrill]=useState(null),[drillData,setDrillData]=useState(null),[drillError,setDrillError]=useState('');
