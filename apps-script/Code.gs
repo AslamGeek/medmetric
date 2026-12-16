@@ -366,7 +366,8 @@ function writeVisit_(ss,sheet,command){
   const input=command.visit;
   if(!input||typeof input!=='object'||!Array.isArray(input.doctorIds)||!visitDate(input.date)||!VISIT_KINDS.includes(input.kind)||typeof input.camp!=='string'||!input.camp.trim()||input.camp.length>150||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(input.localId||'')||!Number.isFinite(Date.parse(input.createdAt)))throw new Error('Invalid visit bundle.');
   if(input.doctorIds.length>100||input.doctorIds.some(id=>typeof id!=='string'||id.length>100)||new Set(input.doctorIds).size!==input.doctorIds.length)throw new Error('Invalid doctor selection.');
-  const existing=readVisits_(sheet,ss.getSpreadsheetTimeZone()).find(v=>v.localId===input.localId);
+  const storedVisits=readVisits_(sheet,ss.getSpreadsheetTimeZone());
+  const existing=storedVisits.find(v=>v.localId===input.localId);
   if(existing){
     if(!visitSameIdentity(existing,input))throw new Error('This visit identity already belongs to a different bundle.');
     if(command.operation==='save'||!existing.active)return {ok:true,visit:existing};
@@ -387,7 +388,18 @@ function writeVisit_(ss,sheet,command){
     visit.updatedAt=new Date().toISOString();
   }
   const values=[visit.date,visit.day,visit.camp,visit.kind,visit.doctorCount,visit.pharmacyCount,visit.doctorLines.join('\n'),visit.pharmacyLines.join('\n'),visit.localId,JSON.stringify(visit.doctorIds),visit.createdAt,visit.updatedAt,visit.active?'YES':'NO'].map(v=>typeof v==='string'&&v.startsWith('=')?"'"+v:v);
-  const row=sheet.getLastRow()+1;if(row>sheet.getMaxRows())sheet.insertRowsAfter(sheet.getMaxRows(),100);
+  let row;
+  const sameDate=command.operation==='save'?storedVisits.filter(v=>v.date===visit.date):[];
+  if(sameDate.length){
+    const idRows=sheet.getRange(2,9,sheet.getLastRow()-1,1).getValues();
+    row=idRows.findIndex(value=>value[0]===sameDate[0].localId)+2;
+    if(row<2)throw new Error('Could not find the saved visit row to update. Retry this bundle.');
+    for(const duplicate of sameDate.slice(1)){
+      const duplicateRow=idRows.findIndex(value=>value[0]===duplicate.localId)+2;
+      if(duplicateRow>1)sheet.getRange(duplicateRow,13).setValue('NO');
+    }
+  }else row=sheet.getLastRow()+1;
+  if(row>sheet.getMaxRows())sheet.insertRowsAfter(sheet.getMaxRows(),100);
   sheet.getRange(row,1,1,VISIT_HEADERS.length).setValues([values]);
   sheet.getRange(row,7,1,2).setWrap(true);SpreadsheetApp.flush();
   return {ok:true,visit};
