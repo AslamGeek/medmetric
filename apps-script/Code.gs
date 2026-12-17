@@ -111,7 +111,7 @@ function readDailyReports_(sheet,timezone){
   for(const row of values){
     if(!row[0])continue;
     const dateKey=row[0] instanceof Date?Utilities.formatDate(row[0],zone,'yyyy-MM-dd'):String(row[0]).slice(0,10);
-    records.push({dateKey,workPlace:String(row[1]||''),doctors:Number(row[2]||0),chemists:Number(row[3]||0),newConversions:Number(row[4]||0),pob:Number(row[5]||0),...(row[6]?{createdAt:String(row[6])}:{}),...(row[7]?{updatedAt:String(row[7])}:{})});
+    records.push({dateKey,workPlace:String(row[1]||''),doctors:Number(row[2]||0),chemists:Number(row[3]||0),newConversions:Number(row[4]||0),pob:row[5]===''||row[5]==null?'':Number(row[5]),...(row[6]?{createdAt:String(row[6])}:{}),...(row[7]?{updatedAt:String(row[7])}:{})});
   }
   return records;
 }
@@ -128,7 +128,7 @@ function writeDailyReports_(sheet,input,timezone){
     if(!DAILY_WORK_PLACES_.includes(raw.workPlace))throw new Error('Choose a valid work place.');
     const count=(value,label)=>{const number=Number(value);if(!Number.isSafeInteger(number)||number<0)throw new Error(label+' must be a non-negative whole number.');return number;};
     const timestamp=value=>typeof value==='string'&&value.length<=40&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d/.test(value)?value:'';
-    const record={dateKey,workPlace:raw.workPlace,doctors:count(raw.doctors,'Doctors'),chemists:count(raw.chemists,'Chemists'),newConversions:count(raw.newConversions,'Conversions'),pob:count(raw.pob,'POB'),createdAt:timestamp(raw.createdAt),updatedAt:timestamp(raw.updatedAt)};
+    const record={dateKey,workPlace:raw.workPlace,doctors:count(raw.doctors,'Doctors'),chemists:count(raw.chemists,'Chemists'),newConversions:count(raw.newConversions,'Conversions'),pob:raw.pob===''||raw.pob==null?'':count(raw.pob,'POB'),createdAt:timestamp(raw.createdAt),updatedAt:timestamp(raw.updatedAt)};
     const current=byDate.get(dateKey);
     if(current&&current.updatedAt&&record.updatedAt&&current.updatedAt>record.updatedAt){saved.push(current);continue;}
     record.createdAt=current?.createdAt||record.createdAt||new Date().toISOString();record.updatedAt=record.updatedAt||new Date().toISOString();
